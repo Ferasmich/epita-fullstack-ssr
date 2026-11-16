@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Home" };
+export const metadata: Metadata = { title: "Home | ProjectShelf" };
 
 export default function Home() {
   return <main className="mx-auto w-full max-w-3xl p-8">
