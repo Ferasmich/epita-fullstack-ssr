@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "title": "Study Timer",
+    "technologies": "TypeScript, React",
+    "summary": "A timer for organising study sessions.",
+    "description": "A timer for organising study sessions. This fictional student project demonstrates a small, focused application.",
+    "authorName": "Demo Student 1",
+    "feedback": [
+      {
+        "id": 1,
+        "authorName": "Demo Reviewer",
+        "content": "The idea is clear and useful."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Book Corner",
+    "technologies": "Next.js, Tailwind CSS",
+    "summary": "A catalogue of books with student reviews.",
+    "description": "A catalogue of books with student reviews. This fictional student project demonstrates a small, focused application.",
+    "authorName": "Demo Student 2",
+    "feedback": [
+      {
+        "id": 1,
+        "authorName": "Demo Reviewer",
+        "content": "The idea is clear and useful."
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "title": "Garden Notes",
+    "technologies": "Vue, TypeScript",
+    "summary": "A notebook for tracking plant care.",
+    "description": "A notebook for tracking plant care. This fictional student project demonstrates a small, focused application.",
+    "authorName": "Demo Student 3",
+    "feedback": [
+      {
+        "id": 1,
+        "authorName": "Demo Reviewer",
+        "content": "The idea is clear and useful."
+      }
+    ]
+  }
+]

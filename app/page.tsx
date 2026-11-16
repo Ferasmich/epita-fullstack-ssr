@@ -1,14 +1,11 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "Home" };
 
 export default function Home() {
-  return (
-    <main className="mx-auto w-full max-w-2xl p-8">
-      <h1 className="text-3xl font-bold">Movie Night</h1>
-      <p className="mt-2">Pick the movie for our next movie night.</p>
-      <nav className="mt-6 flex gap-4 underline">
-        <Link href="/movies">Movies</Link>
-        <Link href="/about">About</Link>
-      </nav>
-    </main>
-  );
+  return <main className="mx-auto w-full max-w-3xl p-8">
+    <h1 className="text-3xl font-bold">ProjectShelf</h1>
+    <p className="mt-4">Explore student programming projects and learn from their ideas.</p>
+    <Link href="/projects" className="mt-6 inline-block underline">Browse projects</Link>
+  </main>;
 }
