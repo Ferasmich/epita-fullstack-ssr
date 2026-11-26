@@ -1,6 +1,6 @@
 # ProjectShelf Milestone 2 implementation report
 
-26 November 2026. Local implementation is complete; GitHub submission is pending the owner's review and explicit approval. See [the acceptance checklist](MILESTONE2-CHECKLIST.md) for file-by-file evidence.
+26 November 2026. Local implementation and security remediation are complete. The owner authorized official submission after mandatory checks. This report records verification before publication; the final handoff and live GitHub refs establish the published commit. See [the acceptance checklist](MILESTONE2-CHECKLIST.md) for file-by-file evidence.
 
 ## A. Executive summary
 
@@ -11,7 +11,7 @@ ProjectShelf now reads project data through an API and saves feedback through an
 | Area | Canonical `projectshelf-milestone-1` | Advanced `projectshelf` | Decision |
 |---|---|---|---|
 | Git | Graded repository, main at `8d26c9e49c50e24271d57abd0a692e92c4224d95` before work | No own `.git` directory | Work only in canonical repository |
-| Framework | Next.js/eslint-config-next 16.4.2; React 19.3 | Next.js/eslint-config-next 16.4.0; React 19.3 | Keep canonical framework versions |
+| Framework | Next.js/eslint-config-next 16.4.2; React 19.3 | Next.js/eslint-config-next 16.4.0; React 19.3 | Authorized security patch to Next.js/eslint-config-next 16.4.6 |
 | Storage | Fictional JSON catalogue with nested seed feedback | Prisma 6.19.3, SQLite, migrations, seed, timestamps and cascade relation | JSON for M2; preserve advanced DB for M3 |
 | Routes | Home, project list, static dynamic-segment detail pages | Adds creation/edit pages and project/feedback CRUD APIs | Integrate only catalogue reads and feedback read/create |
 | UI | Blue/slate responsive cards, wide content container, persistent browsing notes | Simpler zinc light/dark interface, narrower container; no projects nested notes layout | Preserve canonical UI; extract its card markup into `ProjectList` |
@@ -28,7 +28,7 @@ The verified backup is `.local-backups/20261126T140430Z/`: source/config/hidden 
 
 The latest available professor tree was checked read-only through GitHub: `c2fb91e5a5fe4f4508af20f715303185c1cf5cbf`. It matches the local Sessions 7–8 Lab 5 handout. There is no newer handout in that tree.
 
-The [checklist](MILESTONE2-CHECKLIST.md) marks all 18 local acceptance requirements PASS. The official final requirement to push the work and tag the last commit is **NOT VERIFIED / pending approval**. No official submission completion is claimed.
+The [checklist](MILESTONE2-CHECKLIST.md) marks all 18 local acceptance requirements PASS. Publication is authorized after final verification. The final GitHub push/tag requirement is checked directly against the remote after the atomic push; it cannot be proven by this file committed before that push.
 
 ## D. API architecture
 
@@ -54,10 +54,10 @@ A successful write appends the returned entry to client state. The handler calls
 
 ## F. Tests actually performed
 
-Environment: Node 24.21.0, npm 11.19.0, Next.js 16.4.2, Playwright 1.65.1 with Chromium.
+Environment: Node 24.21.0, npm 11.19.0, Next.js **16.4.6** (previously 16.4.2), Playwright 1.65.1 with Chromium. Current regression results below must be distinguished from the historical baseline.
 
 - Before integration: clean Git status, `git fsck --full`, remote/tag verification, lint, TypeScript and build retry passed. Baseline browser checks passed for home/list/all three details, metadata, persistent/reset notes and 404s.
-- Final lint and typecheck passed. Production build passed on retry with the framework security warning retained. The initial security-gated build can exit 1 after compilation; this is a dependency warning, not an application compile failure.
+- Clean `npm ci`, lint and typecheck passed with the updated lockfile. Two independent production builds, each starting with a fresh `.next` output directory, passed on their first attempt without security warnings, suppression, retry allowances or changed security settings. A final production build after test-data cleanup also passed. The earlier 16.4.2 release attempt failed with `SecurityFatalError` and was stopped; it is not counted as a successful security verification.
 - `tests/api.mjs`: 54 real HTTP checks passed against the production server. Includes invalid IDs, missing resources, malformed JSON, field types/values/lengths, non-object bodies, filtering/empty results, 405 responses, JSON content types, saved/trimmed data, four simultaneous retained writes, HEAD/OPTIONS and deliberately induced generic 500s. Rejected requests did not modify stored bytes.
 - `tests/browser.mjs`: 13 scenarios passed. Includes live client reads, loading, filtering, empty/error states, out-of-order reads, network failure/recovery, all existing detail pages, notes, titles, 404s, server field errors, pending controls, real successful write, immediate list update, new server HTML, persistence after reload, keyboard focus and real server-boundary retry.
 - Twelve full-page screenshots cover home/list/detail at 320, 390, 768 and 1440 pixels. No horizontal overflow at those sizes. Mobile detail and desktop list were visually inspected. No unexpected runtime, hydration or console errors occurred before the deliberate server-boundary test; eight expected console resource errors came from intentional failure scenarios.
@@ -72,30 +72,57 @@ Data access remains server-only. Public projections omit internal association fi
 
 JSON remains a local, writable-disk demonstration store. It does not guarantee coordination across multiple processes or persistence on serverless hosting. No authentication is required by the course; this is not a production moderation system. Requests are not idempotent, so a lost response after a successful save can lead to duplicates if the user retries without checking.
 
-`npm audit --json` reported **eight moderate vulnerabilities**, zero high and zero critical. Findings include Next.js and the TypeScript ESLint/minimatch tooling chain. The build also warns that Next.js 16.4.2 has known vulnerabilities. The audit suggests Next.js 16.4.6 as a fix; it was not installed because the assignment explicitly requires authorization to change the course framework version. No audit fix or force upgrade was run. These warnings remain open and must not be presented as resolved.
+### Authorized patch and root cause
+
+The course originally specified Next.js 16.4.2. It was not retained for submission because the production build exited 1 with `SecurityFatalError` after compiling. The owner explicitly authorized a compatible 16.4-series security patch. Next.js and eslint-config-next are now pinned to **16.4.6**; matching `@next/env`, the Next ESLint plugin and platform SWC packages changed through the lockfile. React, Tailwind, TypeScript, Playwright, application source and architecture did not change. No major/minor upgrade or `npm audit fix --force` was used.
+
+The mechanism is part of the official framework: `packages/next/src/lib/upgrade/nudge.ts` in the [official v16.4.2 source](https://github.com/vercel/next.js/blob/v16.4.2/packages/next/src/lib/upgrade/nudge.ts) contains `SecurityFatalError`, `allowNudgeRetry` and `getUpgradeAssessment`, matching the installed implementation. The default `experimental.agentUpgrade` policy is security. `prepare-upgrade` queries npm's advisory bulk endpoint; an affected installed version triggers the security nudge. It throws `SecurityFatalError` with exit code 1. The previous retry success used the framework's temporary retry receipt; it did not fix the vulnerability. This remediation did not use that mechanism or disable any check. Both independent fresh-output builds passed after the patch.
+
+The [official November security release](https://nextjs.org/blog/november-2026-security-release) identifies 16.4.5 as patched. Current GitHub advisory records also list 16.4.5 as fixed for all seven Next.js findings below. The [official v16.4.6 release](https://github.com/vercel/next.js/releases/tag/v16.4.6) is stable (`draft=false`, `prerelease=false`, published 9 November 2026); npm metadata points to `vercel/next.js` and provides the package integrity hash. Thus the explicitly authorized 16.4.6 includes the security fixes and stays in the same patch series. It is not claimed to be the first patched version.
+
+| Advisory | CVE | Issue | Affected installed package / patched version |
+|---|---|---|---|
+| [GHSA-mfr8-8qww-v76h](https://github.com/advisories/GHSA-mfr8-8qww-v76h) | CVE-2026-119790 | Root-param disclosure with unstable_cache/use cache | next 16.4.2; patched 16.4.5 |
+| [GHSA-vc7v-qv4w-wrv8](https://github.com/advisories/GHSA-vc7v-qv4w-wrv8) | CVE-2026-119351 | Nested-cache root-param disclosure | next 16.4.2; patched 16.4.5 |
+| [GHSA-7qx7-33qx-rqx2](https://github.com/advisories/GHSA-7qx7-33qx-rqx2) | CVE-2026-119347 | SVG image rejection bypass | next 16.4.2; patched 16.4.5 |
+| [GHSA-f3mh-rxg3-f5g2](https://github.com/advisories/GHSA-f3mh-rxg3-f5g2) | CVE-2026-119346 | HttpOnly cookie exposure in Edge responses | next 16.4.2; patched 16.4.5 |
+| [GHSA-pc58-hwjq-p385](https://github.com/advisories/GHSA-pc58-hwjq-p385) | CVE-2026-119348 | Cross-client response injection/disclosure | next 16.4.2; patched 16.4.5 |
+| [GHSA-rhh4-g77r-r9qj](https://github.com/advisories/GHSA-rhh4-g77r-r9qj) | CVE-2026-119349 | Binary cache-key disclosure/poisoning | next 16.4.2; patched 16.4.5 |
+| [GHSA-vvgp-ww4w-46vf](https://github.com/advisories/GHSA-vvgp-ww4w-46vf) | CVE-2026-119350 | Shared-shell cache poisoning | next 16.4.2; patched 16.4.5 |
+| [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) | CVE-2026-118764 | minimatch glob amplification denial of service | development minimatch 10.2.6; patched 11.0.1 |
+
+The failure reports a version-level security assessment, not a single application-specific exploit. These seven Next advisory ranges explain why 16.4.2 was classified affected. Several depend on features this app does not use (Cache Components, Edge cookie writes, image optimization or forwarding external Response objects). That source-based observation does not override the package-level audit or justify suppressing the security gate. npm/GitHub currently classify the records moderate; the vendor post labels the unstable_cache case high, so the counts below explicitly follow npm's current audit output.
+
+| Audit | Before (16.4.2) | After (16.4.6) |
+|---|---|---|
+| Full dependency tree | 8 moderate; 0 high/critical | 7 moderate; 0 high/critical |
+| Production only (`--omit=dev`) | 1 moderate package (next) | **0 vulnerabilities** |
+
+Counts represent affected package entries, not distinct CVEs. All seven remaining entries are development-only: `minimatch`, `typescript-eslint`, `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser`, `@typescript-eslint/type-utils`, `@typescript-eslint/typescript-estree`, and `@typescript-eslint/utils`. The latter six inherit the minimatch finding through the lint dependency chain. The potential denial of service requires problematic glob processing in developer tooling; these packages are not used by the public application API. This is a scope assessment, not a claim that the tooling vulnerability is fixed. Updating that chain is deferred to keep remediation minimal; the owner permits documented and assessed moderate findings. No high or critical findings remain.
+
+Fresh before/after full and production audits, advisory/CVE records, install output, builds, API/browser logs and final clean-demo checks are under ignored `test-results/security-remediation/`. No security configuration, check implementation or application feature was removed or changed.
 
 ## H. Git status
 
-Development branch: `milestone-2-development`. Baseline main remains `8d26c9e49c50e24271d57abd0a692e92c4224d95`. The implementation commit is `6b9c00e`; the final handoff identifies the later documentation commit as the intended submission HEAD. The tracked working tree is clean after the final documentation commit.
+The original implementation snapshot `99086891b686c6bb4b968a2ade2e3c8801a37b48` remains in history. The security remediation and this evidence are committed separately on `milestone-2-development`; the final handoff identifies the new exact commit. Publication fast-forwards `main` from `8d26c9e49c50e24271d57abd0a692e92c4224d95` and atomically pushes main plus the lightweight `milestone-2` tag. The clean tree and original remote state are checked immediately before submission.
 
 Milestone 1 remains the original annotated tag object `259ac1a32988c090b8b16fb099f2add11388d16a`, peeled commit `46e54411c17106bc271b5edf3317edf6214590d4`, tree `caca7bf3386c604c478f2367770ada4b2ab185b4`. Local and GitHub values match. No history or tag was rewritten.
 
-The remote remains `https://github.com/Ferasmich/epita-fullstack-ssr.git`, private, default branch main. GitHub reports professor `khawlabrs` has write permission. No `milestone-2` tag exists locally or remotely. Main is an ancestor of development HEAD, so integration can fast-forward if neither side changes.
+The remote remains `https://github.com/Ferasmich/epita-fullstack-ssr.git`, private, default branch main. GitHub reports professor `khawlabrs` has write permission. Before submission, `milestone-2` is absent and main is an ancestor of development HEAD. After pushing, the final handoff verifies the live main/tag commit and required files directly against GitHub.
 
 ## I. Submission readiness
 
-**Do not execute until the owner approves the final report.** Recheck the clean tree, remote main and absent tag before these commands. Stop if main advanced, the intended commit changed or a tag exists.
+The owner has explicitly approved remediation and submission after successful mandatory checks. Recheck the clean tree, remote main and absent tag before these commands. Stop on unexpected changes or failed verification.
 
 ```bash
 git switch main
 git merge --ff-only milestone-2-development
-git push origin main
 git tag milestone-2
-git push origin milestone-2
+git push --atomic origin main refs/tags/milestone-2
 git log -1 --format="%h %s" milestone-2
 ```
 
-These include the professor's three tag commands and push the final code. No merge, submission tag or push has been performed during this task. Deadline compliance is not established by the local preparation.
+An unsupported atomic push is a stop condition requiring a report before any separate pushes. Never force-push or change milestone-1. The final handoff records the actual publication result and exact remote commit; deadline compliance is not inferred from successful publication.
 
 ## J. Milestone 3 preparation
 
@@ -103,4 +130,4 @@ Keep the advanced Prisma schema, SQLite migration, seed, project creation/edit f
 
 ## K. Remaining work
 
-Owner review and explicit approval are needed for the main merge, code push and `milestone-2` tag/push. Dependency security warnings remain unresolved under the version-preservation instruction. Other browser engines, screen readers and the advanced implementation runtime were not verified. No mandatory local application feature is incomplete. The official GitHub submission is intentionally incomplete.
+Seven moderate development-tool audit findings remain documented above; production audit findings and the framework security build failure are resolved. Other browser engines, screen readers and the advanced implementation runtime were not verified. JSON storage remains single-process local demonstration storage. No mandatory application feature is incomplete. Publication is authorized, subject to the final clean-tree, live-ref, privacy and collaborator checks; the final handoff records remote verification.

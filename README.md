@@ -4,7 +4,7 @@ A student project showcase for Full-Stack Frameworks and Server-Side Rendering (
 
 ## Stack and setup
 
-Node.js 24 LTS, Next.js **16.4.2** App Router, React 19.3, TypeScript and Tailwind CSS 4. JSON storage runs on the Node server. Cache Components stays disabled. Playwright is a development dependency for browser verification; Prisma is reserved for Milestone 3.
+Node.js 24 LTS, Next.js **16.4.6** App Router, React 19.3, TypeScript and Tailwind CSS 4. JSON storage runs on the Node server. Cache Components stays disabled. Playwright is a development dependency for browser verification; Prisma is reserved for Milestone 3.
 
 ```bash
 npm ci
@@ -21,7 +21,7 @@ npm start
 ```
 
 Stop the running production server before rebuilding because both use `.next`.
-During verification, the installed framework security gate sometimes stopped a first build with exit 1 after compilation. Retrying `npm run build` succeeded with the warning still visible. This does not resolve the known dependency advisories; see the report.
+The original course version, Next.js 16.4.2, blocked submission with `SecurityFatalError`. The owner authorized the compatible 16.4.6 security patch and matching eslint-config-next. Two independent clean production builds passed without security bypasses. The full audit decreased from eight to seven moderate findings; the production-only audit decreased from one to zero. Remaining findings affect development lint tooling only. See the security section of the report for advisories, CVEs and limitations.
 A one-second demonstration delay makes loading visible; optionally start with `DEMO_LATENCY_MS=0 npm start`.
 
 ## Pages and interactions
@@ -128,6 +128,6 @@ Both tests temporarily write local demonstration files and restore the original 
 
 See [MILESTONE2-CHECKLIST.md](MILESTONE2-CHECKLIST.md) for requirement evidence and [MILESTONE2-REPORT.md](MILESTONE2-REPORT.md) for the implementation audit and limitations.
 
-## Submission boundary
+## Submission
 
-Work is prepared locally on `milestone-2-development`. The historical `milestone-1` tag is preserved. Merge into `main`, pushing code and creating/pushing `milestone-2` require the owner's explicit submission approval. The official GitHub submission is incomplete until those steps finish.
+The owner authorized the security remediation and official Milestone 2 submission after mandatory checks pass. The graded snapshot is [milestone-2](https://github.com/Ferasmich/epita-fullstack-ssr/tree/milestone-2); confirm the tag and main identify the same final commit. The original implementation commit `99086891b686c6bb4b968a2ade2e3c8801a37b48` remains in history, and `milestone-1` is preserved unchanged. Submission uses a fast-forward merge and an atomic code/tag push; the final handoff records the verified remote commit.
