@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FeedbackSection } from "@/components/feedback-section";
 import { notFound } from "next/navigation";
 import { getProject, getProjects } from "@/lib/projects";
 
@@ -34,17 +35,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
           <h2 className="text-lg font-semibold text-slate-900">About this project</h2>
           <p className="mt-3 max-w-3xl leading-8 text-slate-600">{project.description}</p>
         </section>
-        <section className="mt-8 border-t border-slate-100 pt-8">
-          <h2 className="text-lg font-semibold text-slate-900">Feedback</h2>
-          <ul className="mt-4 space-y-3">
-            {project.feedback.map((item) => (
-              <li key={item.id} className="rounded-lg border border-slate-100 bg-slate-50 p-5">
-                <p className="text-sm leading-7 text-slate-600">{item.content}</p>
-                <p className="mt-3 text-xs font-semibold text-slate-700">{item.authorName}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <FeedbackSection projectId={project.id} initialFeedback={project.feedback} />
       </article>
     </main>
   );

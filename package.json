@@ -6,7 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "reset-data": "node scripts/reset-data.mjs",
+    "test:api": "node tests/api.mjs",
+    "test:browser": "node tests/browser.mjs"
   },
   "dependencies": {
     "next": "16.4.2",
@@ -20,6 +24,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.2",
+    "playwright": "1.65.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
